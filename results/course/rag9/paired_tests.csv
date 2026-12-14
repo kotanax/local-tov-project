@@ -1,0 +1,5 @@
+metric,baseline,rag_only,baseline_only,p
+success,MIN,1,0,1.0
+success,POST,0,3,0.25
+rule,MIN,0,0,1.0
+rule,POST,0,3,0.25

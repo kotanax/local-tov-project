@@ -1,0 +1,32 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Редактор · слепое сравнение</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:20px;background:#f5f5f1;color:#202524;font:17px/1.45 system-ui}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:25px}h2{font-size:21px}b{font-size:15px}p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 17px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0}article,section{background:white;border-radius:14px;padding:18px;min-width:0}section{background:#e5ebe8}article p{min-height:84px;font-size:19px}.row{margin-top:12px;border-top:1px solid #eee;padding-top:10px}button,label{font:inherit;font-weight:550;display:inline-block;border:0;border-radius:8px;background:#e8e9e6;padding:8px 12px;cursor:pointer;margin:2px}button:hover,label:hover{box-shadow:0 0 0 2px #537869}label:has(:checked),.go{background:#ffdb48}input{accent-color:#17221e}button:disabled{opacity:.42;cursor:default}small{color:#485653}progress{width:100%;accent-color:#217364}textarea{width:100%;font:inherit;border:1px solid #ccc;border-radius:8px;padding:8px;margin:12px 0}table{width:100%;text-align:left;background:white;padding:10px}nav{margin:14px 0}@media(max-width:740px){.grid{grid-template-columns:1fr}body{padding:10px}}
+</style>
+<header><h1>Проверка редполитики</h1><b id="count"></b></header><progress id="bar" max="15"></progress>
+<small>Оцените оба ответа независимо. Другая формулировка допустима. Если нарушение осталось, отметьте «Нет» в первой строке. В третьей оценивайте только новые ошибки. Позиции A и B меняются от задания к заданию.</small>
+<div id="card"></div>
+<nav><button id="prev">← Назад</button><button id="skip">К незаполненному</button><button class="go" id="next">Дальше →</button></nav>
+<nav><button id="save">Скачать оценки JSON</button><label>Загрузить оценки<input type="file" id="file" hidden accept=".json"></label><button id="show" disabled>Раскрыть результаты</button></nav>
+<small id="msg"></small><div id="result"></div>
+<script>
+const data=DATASET, key='bank-blind-'+VERSION, $=id=>document.getElementById(id);
+let i=0,v={};try{v=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const tests=['Правило соблюдено','Смысл и факты сохранены','Нет новых языковых ошибок'], pref=['A','B','Оба подходят','Оба не подходят'];
+function done(j){let o=v[j]||{};return ['A','B'].every(a=>tests.every((_,k)=>[0,1].includes(o[a+k])))&&pref.includes(o.choice)}
+function update(){
+let n=data.filter((_,j)=>done(j)).length;$('bar').value=n;$('count').textContent='Задание '+(i+1)+' / 15 · готово '+n;$('show').disabled=n!==15;$('result').innerHTML='';
+try{localStorage.setItem(key,JSON.stringify(v));$('msg').textContent='Оценки сохраняются в этом браузере. Для переноса скачайте JSON.'}catch{$('msg').textContent='Автосохранение недоступно. Скачайте JSON перед закрытием.'}}
+function options(name,items){return items.map(([x,t])=>'<label><input type="radio" name="'+name+'" value="'+x+'" '+(v[i][name]===x?'checked':'')+'> '+t+'</label>').join('')}
+function draw(){
+v[i]??={};let d=data[i];$('card').innerHTML='<h2>'+esc(d.rule)+'</h2><section><b>Черновик</b><p>'+esc(d.draft)+'</p><b>Правка банка</b><p>'+esc(d.reference)+'</p></section><div class="grid">'+['A','B'].map(a=>'<article><b>Вариант '+a+'</b><p>'+esc(d[a])+'</p>'+tests.map((t,k)=>'<div class="row">'+t+'<div>'+options(a+k,[[1,'Да'],[0,'Нет']])+'</div></div>').join('')+'</article>').join('')+'</div><b>Какой вариант вы бы выбрали для публикации?</b><div>'+options('choice',pref.map(x=>[x,x]))+'</div><textarea name="note" placeholder="Комментарий по желанию">'+esc(v[i].note||'')+'</textarea>';
+$('prev').disabled=i===0;$('next').disabled=i===14;update()}
+$('card').oninput=e=>{let t=e.target;v[i][t.name]=t.type==='radio'&&t.name!=='choice'?Number(t.value):t.value;update()};
+$('prev').onclick=()=>{i--;draw()};$('next').onclick=()=>{i++;draw()};$('skip').onclick=()=>{let j=data.findIndex((_,j)=>!done(j));if(j>=0){i=j;draw()}};
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({key,v})],{type:'application/json'}));a.download='review9.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(x.key!==key||!x.v)throw Error();v=x.v;draw()}catch{alert('Проверьте файл оценок')}};
+$('show').onclick=()=>{if(!data.every((_,j)=>done(j)))return;
+let h='<h2>Итоги из 15</h2><table><tr><th>Критерий</th><th>MIN</th><th>POST</th></tr>';
+[...tests,'Все три условия','Выбран единолично'].forEach((t,k)=>{h+='<tr><td>'+t+'</td>';for(let m of ['MIN','POST']){let n=data.filter((d,j)=>{let a=d.modelA===m?'A':'B';return k===4?v[j].choice===a:k===3?tests.every((_,z)=>v[j][a+z]):v[j][a+k]}).length;h+='<td>'+n+'</td>'}h+='</tr>'});
+$('result').innerHTML=h+'</table><p>MIN без примеров · POST с тремя примерами из постов</p>'; $('result').scrollIntoView()};
+draw()</script></html>

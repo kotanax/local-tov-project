@@ -1,0 +1,32 @@
+# Основные зависимости проекта
+# Протестировано на Python 3.13.9 (Windows x64, CUDA 12.4, NVIDIA GeForce RTX 2070 Max-Q):
+#   pandas==2.3.3, scikit-learn==1.7.2, xgboost==3.4.1,
+#   torch==2.6.0+cu124, transformers==5.11.0, matplotlib==3.10.0
+#
+# Для GPU-сборки PyTorch (CUDA 12.4) установите torch отдельно:
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+
+numpy>=1.26
+pandas>=2.2
+scipy>=1.13
+scikit-learn>=1.5
+xgboost>=2.1
+matplotlib>=3.9
+
+# NLP, морфология, поиск и метрики
+pymorphy3>=2.0
+pymorphy3-dicts-ru>=2.4
+rank-bm25>=0.2.2
+sacrebleu>=2.4
+
+# Глубокое обучение, трансформеры, эмбеддинги и LoRA
+torch>=2.5
+transformers>=4.46
+sentence-transformers>=3.0
+peft>=0.13
+safetensors>=0.4
+
+# Замер энергопотребления GPU (NVML) и запуск ноутбука
+nvidia-ml-py>=12.560
+jupyter>=1.1
+ipykernel>=6.29

@@ -1,0 +1,68 @@
+# Python / Jupyter / OS
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+.venv/
+venv/
+
+# Все .py-скрипты (рабочий код перенесён в финальный ноутбук)
+*.py
+
+# Старые и резервные ноутбуки
+# (Если переименуете ToV_Final_full.ipynb в ToV_Final.ipynb — уберите строку ToV_Final.ipynb)
+Tone_of_Voice.ipynb
+ToV_Course.ipynb
+ToV_Final.ipynb
+
+# Неиспользуемые исходники, промпты и шаблоны
+dataset.csv
+dataset-filled.csv
+dataset_agent_prompt.md
+dataset_augmentation_prompt.md
+many_template.html
+Редполитики/Редполитика IT-Agency.md
+Редполитики/Текст в Модульбанке.md
+
+# Тяжёлые бинарники, веса моделей, архивы и кеши
+*.npz
+*.npy
+*.f16
+*.gguf
+*.safetensors
+*.zip
+*.tmp
+results/course/head9/*/cache/
+results/course/generation/adapter/
+
+# Неиспользуемый ранний этап
+results/stage1/
+
+# Неиспользуемые промежуточные таблицы и артефакты внутри results/course/
+results/course/generation/blind_key.csv
+results/course/generation/blind_review.csv
+
+results/course/pilot9b/measurements.csv
+results/course/pilot9b/Qwen2.5-1.5B.csv
+results/course/pilot9b/Qwen3.5-9B.csv
+results/course/pilot9b/repeat/
+
+results/course/policy9b/blind9.html
+results/course/policy9b/blind_rated.csv
+results/course/policy9b/measurements.csv
+results/course/policy9b/runs.csv
+results/course/policy9b/temperature9.json
+results/course/policy9b/temperature_rated.csv
+results/course/policy9b/temp_scores.csv
+
+results/course/rag9/hits.csv
+results/course/rag9/runs.csv
+
+results/course/many9/ladder.png
+results/course/many9/runs.csv
+results/course/many9/scores.csv
+
+results/course/head9/smoke/
+results/course/head9/*/runs.csv
+results/course/head9/*/verification.json

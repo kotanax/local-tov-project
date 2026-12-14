@@ -1,0 +1,27 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Редактор · слепое сравнение</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:20px;background:#f5f5f1;color:#202524;font:17px/1.45 system-ui}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:25px}h2{font-size:21px}b{font-size:15px}p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 17px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0}article,section{background:white;border-radius:14px;padding:18px;min-width:0}section{background:#e5ebe8}article p{min-height:84px;font-size:19px}.row{margin-top:12px;border-top:1px solid #eee;padding-top:10px}button,label{font:inherit;font-weight:550;display:inline-block;border:0;border-radius:8px;background:#e8e9e6;padding:8px 12px;cursor:pointer;margin:2px}button:hover,label:hover{box-shadow:0 0 0 2px #537869}label:has(:checked),.go{background:#ffdb48}input{accent-color:#17221e}button:disabled{opacity:.42;cursor:default}small{color:#485653}progress{width:100%;accent-color:#217364}textarea{width:100%;font:inherit;border:1px solid #ccc;border-radius:8px;padding:8px;margin:12px 0}table{width:100%;text-align:left;background:white;padding:10px}nav{margin:14px 0}@media(max-width:740px){.grid{grid-template-columns:1fr}body{padding:10px}}
+</style>
+<header><h1>Как звучит текст?</h1><b id="count"></b></header>
+<progress id="bar"></progress><p>Оцените естественность от 1 до 5. 1 — тяжёлый канцелярит, 3 — понятно, но сухо, 5 — живо и естественно. Отдельно проверьте, остался ли тон спокойным, уважительным и без давления. Сверьте исполнителей, отрицания, числа и условия с черновиком.</p>
+<div id="card"></div><nav><button id="prev">← Назад</button><button id="skip">К незаполненному</button><button class="go" id="next">Дальше →</button></nav>
+<nav><button id="save">Скачать JSON</button><button id="show" disabled>Сравнить режимы</button></nav><small id="msg"></small><div id="result"></div><script>
+const data=DATASET, key='temp-'+VERSION, $=id=>document.getElementById(id);
+let i=0,v={};try{v=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+function done(j){return ['life','tone','facts'].every(k=>v[j]?.[k]!=null)}
+function draw(){
+v[i]??={};$('count').textContent=(i+1)+' / '+data.length;
+$('card').innerHTML='<section><b>Черновик</b><p id="draft"></p></section><article><b>Ответ</b><p id="answer"></p></article>';
+for(let k of ['draft','answer'])$(k).textContent=data[i][k];
+for(let [k,t] of [['life','Естественность'],['tone','Тон соответствует правилам'],['facts','Смысл сохранён']]){
+$('card').insertAdjacentHTML('beforeend','<div class="row">'+t+'<div>'+(k==='life'?[1,2,3,4,5]:[1,0]).map(x=>'<label><input type="radio" name="'+k+'" value="'+x+'" '+(v[i][k]===x?'checked':'')+'>'+(k==='life'?x:x?'Да':'Нет')+'</label>').join('')+'</div></div>')}
+$('prev').disabled=i===0;$('next').disabled=i===data.length-1;$('bar').max=data.length;$('bar').value=data.filter((_,j)=>done(j)).length;$('show').disabled=!data.every((_,j)=>done(j));$('result').innerHTML=''}
+$('card').oninput=e=>{v[i][e.target.name]=Number(e.target.value);try{localStorage.setItem(key,JSON.stringify(v))}catch{$('msg').textContent='Сохраните JSON перед закрытием'}draw()};
+$('prev').onclick=()=>{i--;draw()};$('next').onclick=()=>{i++;draw()};$('skip').onclick=()=>{let j=data.findIndex((_,j)=>!done(j));if(j>=0){i=j;draw()}};
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({key,data,v})],{type:'application/json'}));a.download='temperature9.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('show').onclick=()=>{
+let h='<table><tr><th>T</th><th>Естественность</th><th>Тон</th><th>Смысл</th><th>Живо и корректно</th></tr>';
+for(let t of [0,.4,.8]){
+let a=data.flatMap((d,j)=>d.temps.filter(x=>x===t).map(()=>v[j])),avg=f=>a.reduce((s,x)=>s+f(x),0)/a.length;
+h+='<tr><td>'+t+'</td><td>'+avg(x=>x.life).toFixed(2)+'</td>'+[x=>x.tone,x=>x.facts,x=>x.life>=4&&x.tone&&x.facts].map(f=>'<td>'+Math.round(100*avg(f))+'%</td>').join('')+'</tr>'}
+$('result').innerHTML=h+'</table><p>Совпадающие ответы оценены один раз. В итогах учтены все повторы.</p>'};draw()</script></html>
